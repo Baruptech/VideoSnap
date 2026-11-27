@@ -17,7 +17,7 @@ export default function ContactPage() {
       <div className="rounded-xl border border-border bg-white p-6 shadow-sm">
         <p className="text-sm text-muted-foreground">
           Contact form will be added soon. For now you can reach us at{" "}
-          <span className="font-medium text-secondary">hello@videosnap.app</span>
+          <span className="font-medium text-secondary">baruptech@mail.com</span>
         </p>
       </div>
     </div>
