@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -52,23 +53,38 @@ export function BottomNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/80 safe-area-pb">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#2B0A68]/10 bg-white/95 backdrop-blur-xl supports-[backdrop-filter]:bg-white/85 shadow-[0_-4px_20px_rgba(43,10,104,0.06)] safe-area-pb">
       <div className="mx-auto flex h-16 max-w-lg items-center justify-around px-2">
         {navItems.map((item) => {
-          const isActive = pathname === item.href || (item.href === "/" && pathname === "/");
+          const isActive =
+            pathname === item.href ||
+            (item.href === "/" && pathname === "/");
 
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-1 flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors ${
+              className={`relative flex flex-1 flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-all duration-200 ${
                 isActive
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-secondary"
+                  ? "text-[#FF6500]"
+                  : "text-gray-500 hover:text-[#2B0A68]"
               }`}
             >
-              <span className={isActive ? "text-primary" : ""}>{item.icon}</span>
-              <span>{item.label}</span>
+              {isActive && (
+                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#FF6500]" />
+              )}
+
+              <span
+                className={`transition-transform duration-200 ${
+                  isActive ? "scale-110" : ""
+                }`}
+              >
+                {item.icon}
+              </span>
+
+              <span className={isActive ? "font-semibold" : ""}>
+                {item.label}
+              </span>
             </Link>
           );
         })}
