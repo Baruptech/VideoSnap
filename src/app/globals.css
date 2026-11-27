@@ -1,22 +1,23 @@
+
 @import "tailwindcss";
 
 :root {
   /* Brand Colors */
-  --color-orange: #ef5f18;
-  --color-purple: #261a66;
+  --color-orange: #FF6500;
+  --color-purple: #2B0A68;
   --color-white: #ffffff;
 
   /* Semantic tokens */
   --background: #ffffff;
   --foreground: #171717;
-  --primary: #ef5f18;
+  --primary: #FF6500;
   --primary-foreground: #ffffff;
-  --secondary: #261a66;
+  --secondary: #2B0A68;
   --secondary-foreground: #ffffff;
   --muted: #f4f4f5;
   --muted-foreground: #71717a;
   --border: #e4e4e7;
-  --ring: #ef5f18;
+  --ring: #FF6500;
   --card: #ffffff;
   --card-foreground: #171717;
 }
