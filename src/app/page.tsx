@@ -13,7 +13,7 @@ export default function Home() {
               <span className="text-primary">in one click</span>
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed">
-              Paste a link from Facebook, TikTok, Instagram and more.
+              Paste a link from Facebook, TikTok, Instagram, X, YouTube and more.
             </p>
           </div>
 
@@ -26,14 +26,16 @@ export default function Home() {
               Supported platforms
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-              {["Facebook", "TikTok", "Instagram", "YouTube"].map((platform) => (
-                <span
-                  key={platform}
-                  className="px-3.5 py-1.5 rounded-full bg-secondary/5 text-secondary text-sm font-medium border border-secondary/10"
-                >
-                  {platform}
-                </span>
-              ))}
+              {["Facebook", "TikTok", "Instagram", "X", "Threads", "YouTube", "Snapchat"].map(
+                (platform) => (
+                  <span
+                    key={platform}
+                    className="px-3.5 py-1.5 rounded-full bg-secondary/5 text-secondary text-sm font-medium border border-secondary/10"
+                  >
+                    {platform}
+                  </span>
+                )
+              )}
             </div>
           </div>
         </div>
