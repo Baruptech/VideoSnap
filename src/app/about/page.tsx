@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-16 sm:py-20">
-      <h1 className="text-3xl sm:text-4xl font-bold text-secondary mb-6">
+      <h1 className="text-3xl sm:text-4xl font-bold text-[#2B0A68] mb-6">
         About VideoSnap
       </h1>
-      <div className="prose prose-zinc max-w-none space-y-4 text-muted-foreground leading-relaxed">
+      <div className="prose prose-zinc max-w-none space-y-4 text-[#55516A] leading-relaxed">
         <p>
           VideoSnap is a simple, fast and free online tool designed to help users
           download publicly available videos from supported social media platforms
@@ -37,13 +37,13 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <p className="mt-10 text-sm text-muted-foreground text-center">
+      <p className="mt-10 text-sm text-[#55516A] text-center">
         Powered by{" "}
         <a
           href="https://baruptech.com.ng/"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-secondary hover:underline"
+          className="font-medium text-[#FF6500] hover:text-[#2B0A68] hover:underline transition-colors"
         >
           BarupTech Solutions
         </a>
