@@ -1,8 +1,10 @@
+
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About",
-  description: "Learn more about VideoSnap — the fast and free social media video downloader.",
+  title: "About | VideoSnap",
+  description:
+    "Learn about VideoSnap, a simple, fast and free online video downloader for supported social media platforms.",
 };
 
 export default function AboutPage() {
@@ -13,17 +15,39 @@ export default function AboutPage() {
       </h1>
       <div className="prose prose-zinc max-w-none space-y-4 text-muted-foreground leading-relaxed">
         <p>
-          VideoSnap is a modern, free web application that lets you download public videos
-          from popular social media platforms quickly and easily.
+          VideoSnap is a simple, fast and free online tool designed to help users
+          download publicly available videos from supported social media platforms
+          with ease.
         </p>
         <p>
-          Our goal is to provide a clean, mobile-friendly experience with strong security
-          practices and a modular architecture that can grow with new platforms over time.
+          Our mission is to make video downloading convenient and accessible through
+          a clean, user-friendly experience that works across mobile devices,
+          tablets and desktops. We continually work to improve VideoSnap, expand
+          platform support and make the experience better for our users.
         </p>
         <p>
-          We believe in simplicity: paste a link, get the video. No account required.
+          With VideoSnap, you can simply paste a supported video link, explore
+          available download options and save content for offline viewing where
+          permitted by the content owner and applicable platform policies.
+          No account is required.
+        </p>
+        <p>
+          VideoSnap is committed to simplicity, accessibility and providing a
+          straightforward experience for everyone.
         </p>
       </div>
+
+      <p className="mt-10 text-sm text-muted-foreground text-center">
+        Powered by{" "}
+        <a
+          href="https://baruptech.com.ng/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-secondary hover:underline"
+        >
+          BarupTech Solutions
+        </a>
+      </p>
     </div>
   );
 }
