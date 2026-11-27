@@ -1,5 +1,5 @@
 import { VideoProvider } from "../types";
-import { VideoInfo } from "@/types/download";
+import { VideoInfo, DownloadFormat } from "@/types/download";
 
 export const facebookProvider: VideoProvider = {
   platform: "facebook",
@@ -15,30 +15,47 @@ export const facebookProvider: VideoProvider = {
   },
 
   async getVideoInfo(url: URL): Promise<VideoInfo> {
-    // Mock response – replace later with real integration
+    // Using a free public resolver (same style as TikTok)
+    const apiUrl = `https://freeapi.pro/api/alldl?url=${encodeURIComponent(url.toString())}`;
+
+    const res = await fetch(apiUrl, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+
+    if (!res.ok) throw new Error("Facebook service temporarily unavailable");
+
+    const json = await res.json();
+
+    if (!json.success || !json.mediaInfo?.videoUrl) {
+      throw new Error("Could not extract this Facebook video. It may be private or restricted.");
+    }
+
+    const info = json.mediaInfo;
+    const formats: DownloadFormat[] = [];
+
+    if (info.videoUrl) {
+      formats.push({
+        id: "fb_hd",
+        label: "MP4 - High Quality",
+        quality: "HD",
+        mimeType: "video/mp4",
+        downloadUrl: info.videoUrl,
+      });
+    }
+
+    if (formats.length === 0) {
+      throw new Error("No downloadable formats found for this Facebook video");
+    }
+
     return {
       platform: "facebook",
-      title: "Sample Facebook Video",
-      thumbnail: "https://picsum.photos/seed/facebook/640/360",
-      author: "Facebook User",
-      formats: [
-        {
-          id: "fb_720",
-          label: "MP4 - 720p",
-          quality: "720p",
-          mimeType: "video/mp4",
-          downloadUrl: "https://samplelib.com/lib/preview/mp4/sample-5s.mp4",
-          filesize: "2.4 MB",
-        },
-        {
-          id: "fb_480",
-          label: "MP4 - 480p",
-          quality: "480p",
-          mimeType: "video/mp4",
-          downloadUrl: "https://samplelib.com/lib/preview/mp4/sample-5s.mp4",
-          filesize: "1.1 MB",
-        },
-      ],
+      title: info.title || "Facebook Video",
+      thumbnail: info.thumbnail || info.coverImage,
+      author: info.author || undefined,
+      formats,
     };
   },
 };

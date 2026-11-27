@@ -16,18 +16,25 @@ export function DownloaderForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    processUrl(input);
+    if (!input.trim()) return;
+    processUrl(input.trim());
   };
 
-  const handlePaste = async () => {
+  const handlePasteClick = async () => {
     try {
       const text = await navigator.clipboard.readText();
       if (text) {
         setInput(text.trim());
       }
     } catch {
-      // Clipboard permission denied – user can still paste manually
+      const inputEl = document.getElementById("video-url-input") as HTMLInputElement;
+      inputEl?.focus();
     }
+  };
+
+  const handleClear = () => {
+    setInput("");
+    reset();
   };
 
   const handleDownload = (format: DownloadFormat) => {
@@ -40,10 +47,9 @@ export function DownloaderForm() {
       });
     }
 
-    // Force download
     const a = document.createElement("a");
     a.href = format.downloadUrl;
-    a.download = ""; // let the browser decide the name
+    a.download = "";
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     document.body.appendChild(a);
@@ -57,33 +63,70 @@ export function DownloaderForm() {
   };
 
   const isLoading = status === "processing" || status === "validating";
+  const hasUrl = input.trim().length > 0;
 
   return (
     <div className="w-full max-w-lg mx-auto">
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="relative">
           <input
-            type="text"                 // changed from "url" → more reliable
+            id="video-url-input"
+            type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Paste video URL here..."
-            className="w-full px-4 py-3.5 pr-24 rounded-xl bg-muted/60 border border-border text-base placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 transition-all"
+            className="w-full px-4 py-3.5 pr-28 rounded-xl bg-muted/60 border border-border text-base placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 transition-all"
             disabled={isLoading}
             autoComplete="off"
+            spellCheck={false}
           />
-          <button
-            type="button"
-            onClick={handlePaste}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium text-primary px-3 py-1.5 rounded-lg hover:bg-primary/10 transition-colors"
-          >
-            Paste
-          </button>
+
+          {/* Clear + Paste buttons */}
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+            {hasUrl && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                title="Clear"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handlePasteClick}
+              className="text-xs font-medium text-primary px-3 py-1.5 rounded-lg hover:bg-primary/10 transition-colors"
+            >
+              Paste
+            </button>
+          </div>
         </div>
 
         <button
           type="submit"
-          disabled={!input.trim() || isLoading}
-          className="w-full py-3.5 rounded-xl bg-primary text-white font-semibold text-base hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-primary/20"
+          disabled={!hasUrl || isLoading}
+          className={`w-full py-3.5 rounded-xl font-semibold text-base transition-all shadow-sm
+            ${
+              hasUrl && !isLoading
+                ? "bg-primary text-white hover:bg-primary/90 shadow-primary/20 cursor-pointer"
+                : "bg-primary/40 text-white/80 cursor-not-allowed"
+            }
+          `}
         >
           {isLoading ? "Processing..." : "Download"}
         </button>
@@ -94,10 +137,7 @@ export function DownloaderForm() {
       {status === "success" && videoInfo && (
         <div className="mt-2">
           <VideoPreview video={videoInfo} />
-          <DownloadOptions
-            formats={videoInfo.formats}
-            onDownload={handleDownload}
-          />
+          <DownloadOptions formats={videoInfo.formats} onDownload={handleDownload} />
           <button
             onClick={handleReset}
             className="mt-4 w-full text-sm text-muted-foreground hover:text-primary transition-colors"

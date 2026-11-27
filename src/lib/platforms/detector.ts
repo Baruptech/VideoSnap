@@ -4,7 +4,7 @@ export function detectPlatform(url: URL): string | null {
   if (host.includes("facebook.com") || host.includes("fb.watch") || host.includes("fb.com")) {
     return "facebook";
   }
-  if (host.includes("tiktok.com") || host.includes("vm.tiktok.com")) {
+  if (host.includes("tiktok.com") || host.includes("vm.tiktok.com") || host.includes("vt.tiktok.com")) {
     return "tiktok";
   }
   if (host.includes("instagram.com")) {
@@ -15,6 +15,12 @@ export function detectPlatform(url: URL): string | null {
   }
   if (host.includes("twitter.com") || host.includes("x.com")) {
     return "x";
+  }
+  if (host.includes("threads.net")) {
+    return "threads";
+  }
+  if (host.includes("snapchat.com")) {
+    return "snapchat";
   }
 
   return null;
