@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-import { NavigationLoader } from "@/components/NavigationLoader";
+import { NavigationLoader } from "@/components/layout/NavigationLoader";
 import { Header } from "@/components/layout/Header";
 import { BottomNavigation } from "@/components/layout/BottomNavigation";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
