@@ -51,19 +51,23 @@ export async function POST(request: NextRequest) {
       data: videoInfo,
       message: "Video information retrieved successfully",
     });
-  } catch (error) {
-    console.error("Download API error:", error);
+  } catch (error: any) {
+  console.error("Download API error:", error);
 
-    return NextResponse.json(
-      {
-        success: false,
-        data: null,
-        error: {
-          code: "PROCESSING_FAILED",
-          message: "Failed to process the video. Please try again later.",
-        },
+  // Show the real provider error message when available
+  const message =
+    error?.message || "Failed to process the video. Please try again later.";
+
+  return NextResponse.json(
+    {
+      success: false,
+      data: null,
+      error: {
+        code: "PROCESSING_FAILED",
+        message,
       },
-      { status: 500 }
-    );
-  }
+    },
+    { status: 422 }
+  );
+}
 }
