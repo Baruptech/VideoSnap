@@ -151,33 +151,36 @@ async function readFacebookPage(target: string, userAgent: string): Promise<Foun
   const timeout = setTimeout(() => controller.abort(), 12000);
 
   try {
-    const response = await fetch(target, {
-      headers: {
-        "User-Agent": userAgent,
-        Accept: "text/html,application/xhtml+xml",
-        "Accept-Language": "en-US,en;q=0.9",
-        "Cache-Control": "no-cache",
-      },
-      redirect: "follow",
-      signal: controller.signal,
-    });
+    let current = target.split("#")[0];
 
-    if (!response.ok) return null;
+    for (let hop = 0; hop < 5; hop += 1) {
+      const response = await fetch(current, {
+        headers: {
+          "User-Agent": userAgent,
+          Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "en-US,en;q=0.9",
+          "Cache-Control": "no-cache",
+        },
+        redirect: "manual",
+        signal: controller.signal,
+      });
 
-    const finalUrl = response.url.split("#")[0];
-    let finalHost = "";
-    try {
-      finalHost = new URL(finalUrl).hostname;
-    } catch {
-      return null;
+      const location = response.headers.get("location");
+      if (location && response.status >= 300 && response.status < 400) {
+        const next = new URL(location.split("#")[0], current).toString();
+        if (!isFacebookPage(new URL(next).hostname)) return null;
+        current = next;
+        continue;
+      }
+
+      if (!response.ok) return null;
+
+      const html = await response.text();
+      if (!html || html.length < 500) return null;
+      return extractMedia(html);
     }
-    if (!isFacebookPage(finalHost) && !finalHost.endsWith("facebook.com")) {
-      return null;
-    }
 
-    const html = await response.text();
-    if (!html || html.length < 500) return null;
-    return extractMedia(html);
+    return null;
   } catch {
     return null;
   } finally {
@@ -283,8 +286,14 @@ async function fromFreeApi(url: URL): Promise<VideoInfo | null> {
       };
     };
 
-    const videoUrl = json.mediaInfo?.videoUrl;
-    if (!json.success || !videoUrl || validateUrlForFetching(videoUrl)) {
+    const videoUrl = json.mediaInfo?.videoUrl?.split("#")[0]?.trim();
+    if (!json.success || !videoUrl || !videoUrl.startsWith("https://")) {
+      return null;
+    }
+
+    try {
+      if (validateUrlForFetching(videoUrl)) return null;
+    } catch {
       return null;
     }
 
@@ -337,6 +346,19 @@ export const facebookProvider: VideoProvider = {
       throw new Error("This is not a Facebook video link.");
     }
 
+    const shareLink = url.pathname.toLowerCase().includes("/share/");
+
+    // Share links redirect through a fragment Node cannot parse.
+    // Ask the fallback service before touching that redirect.
+    if (shareLink) {
+      try {
+        const fallback = await fromFreeApi(url);
+        if (fallback) return fallback;
+      } catch (error) {
+        console.error("Facebook share lookup failed:", error);
+      }
+    }
+
     try {
       const direct = await fromPublicPage(url);
       if (direct) return direct;
@@ -344,11 +366,13 @@ export const facebookProvider: VideoProvider = {
       console.error("Facebook page lookup failed:", error);
     }
 
-    try {
-      const fallback = await fromFreeApi(url);
-      if (fallback) return fallback;
-    } catch (error) {
-      console.error("Facebook fallback lookup failed:", error);
+    if (!shareLink) {
+      try {
+        const fallback = await fromFreeApi(url);
+        if (fallback) return fallback;
+      } catch (error) {
+        console.error("Facebook fallback lookup failed:", error);
+      }
     }
 
     throw new Error(explainFailure(url));
