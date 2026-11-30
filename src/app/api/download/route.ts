@@ -5,8 +5,6 @@ import { validateDownloadRequest } from "@/lib/security/validation";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-
-    // 1. Validate + security checks
     const validation = validateDownloadRequest(body);
 
     if (!validation.success) {
@@ -25,8 +23,6 @@ export async function POST(request: NextRequest) {
 
     const { url } = validation;
     const parsedUrl = new URL(url);
-
-    // 2. Find provider
     const provider = getProviderForUrl(parsedUrl);
 
     if (!provider) {
@@ -43,14 +39,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Get video info from provider
-    const videoInfo = await provider.getVideoInfo(parsedUrl);
+    try {
+      const videoInfo = await provider.getVideoInfo(parsedUrl);
 
-    return NextResponse.json({
-      success: true,
-      data: videoInfo,
-      message: "Video information retrieved successfully",
-    });
+      return NextResponse.json({
+        success: true,
+        data: videoInfo,
+        message: "Video information retrieved successfully",
+      });
+    } catch (error) {
+      const rawMessage =
+        error instanceof Error && error.message
+          ? error.message
+          : "Failed to process the video. Please try again later.";
+
+      const message = /bad URL|invalid URL/i.test(rawMessage)
+        ? "That link could not be read. Copy the video link again from Facebook and paste only the https address."
+        : rawMessage;
+
+      const unavailable =
+        /private|restricted|photo|story|stories|not a video|deleted|logged in|could not/i.test(
+          message
+        );
+
+      return NextResponse.json(
+        {
+          success: false,
+          data: null,
+          error: {
+            code: unavailable ? "DOWNLOAD_UNAVAILABLE" : "PROVIDER_UNAVAILABLE",
+            message,
+          },
+        },
+        { status: unavailable ? 422 : 502 }
+      );
+    }
   } catch (error) {
     console.error("Download API error:", error);
 
