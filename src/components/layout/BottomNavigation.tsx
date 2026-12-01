@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -16,7 +15,7 @@ const navItems = [
     ),
   },
   {
-    href: "/#how-it-works",
+    href: "/how-it-works",
     label: "How it works",
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -56,9 +55,7 @@ export function BottomNavigation() {
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-[#2B0A68]/10 bg-white/95 backdrop-blur-xl supports-[backdrop-filter]:bg-white/85 shadow-[0_-4px_20px_rgba(43,10,104,0.06)] safe-area-pb">
       <div className="mx-auto flex h-16 max-w-lg items-center justify-around px-2">
         {navItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href === "/" && pathname === "/");
+          const isActive = pathname === item.href;
 
           return (
             <Link
