@@ -22,6 +22,12 @@ export function detectPlatform(url: URL): string | null {
   if (host.includes("snapchat.com")) {
     return "snapchat";
   }
+  if (host.includes("spotify.com") || host.includes("open.spotify.com")) {
+    return "spotify";
+  }
+  if (host.includes("audiomack.com")) {
+    return "audiomack";
+  }
 
   return null;
 }
