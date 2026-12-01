@@ -1,5 +1,3 @@
-// src/lib/platforms/providers/index.ts
-
 import { facebookProvider } from "./facebook";
 import { tiktokProvider } from "./tiktok";
 import { instagramProvider } from "./instagram";
