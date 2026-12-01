@@ -2,25 +2,35 @@
 type NotifyOptions = {
   title: string;
   description?: string;
-  color?: number; // Discord color (decimal)
-  fields?: { name: string; value: string; inline?: boolean }[];
+  color?: number;
+  fields?: {
+    name: string;
+    value: string;
+    inline?: boolean;
+  }[];
   footer?: string;
 };
 
-export async function sendDiscordNotification(options: NotifyOptions) {
+export async function sendDiscordNotification(
+  options: NotifyOptions
+): Promise<boolean> {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
-  if (!webhookUrl) return;
+
+  if (!webhookUrl) {
+    console.warn("Discord webhook URL is not configured.");
+    return false;
+  }
 
   const {
     title,
     description = "",
-    color = 0xff6500, // VideoSnap orange
+    color = 0xff6500,
     fields = [],
     footer = "VideoSnap • videosnap-ebon.vercel.app",
   } = options;
 
   try {
-    await fetch(webhookUrl, {
+    const response = await fetch(webhookUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -32,15 +42,33 @@ export async function sendDiscordNotification(options: NotifyOptions) {
             description,
             color,
             fields,
-            footer: {
-              text: footer,
-            },
+            footer: { text: footer },
             timestamp: new Date().toISOString(),
           },
         ],
       }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
     });
+
+    if (!response.ok) {
+      console.error(
+        "Discord webhook failed:",
+        response.status,
+        await response.text()
+      );
+
+      return false;
+    }
+
+    return true;
+
   } catch (error) {
-    console.error("Failed to send Discord notification:", error);
+    console.error(
+      "Failed to send Discord notification:",
+      error
+    );
+
+    return false;
   }
 }
