@@ -1,4 +1,3 @@
-
 import { DownloaderForm } from "@/components/downloader/DownloaderForm";
 
 export default function Home() {
@@ -14,7 +13,7 @@ export default function Home() {
               <span className="text-[#FF6500]">in one click</span>
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed">
-              Paste a link from Facebook, TikTok, Instagram, X, YouTube and more.
+              Paste a link from Facebook, TikTok, Instagram, X, YouTube, Spotify, Audiomack and more.
             </p>
           </div>
 
@@ -27,16 +26,24 @@ export default function Home() {
               Supported platforms
             </p>
             <div className="flex flex-wrap justify-center gap-2">
-              {["Facebook", "TikTok", "Instagram", "X", "Threads", "YouTube", "Snapchat"].map(
-                (platform) => (
-                  <span
-                    key={platform}
-                    className="px-3.5 py-1.5 rounded-full bg-[#2B0A68]/5 text-[#2B0A68] text-sm font-medium border border-[#2B0A68]/10"
-                  >
-                    {platform}
-                  </span>
-                )
-              )}
+              {[
+                "Facebook",
+                "TikTok",
+                "Instagram",
+                "X",
+                "Threads",
+                "YouTube",
+                "Snapchat",
+                "Spotify",
+                "Audiomack",
+              ].map((platform) => (
+                <span
+                  key={platform}
+                  className="px-3.5 py-1.5 rounded-full bg-[#2B0A68]/5 text-[#2B0A68] text-sm font-medium border border-[#2B0A68]/10"
+                >
+                  {platform}
+                </span>
+              ))}
             </div>
           </div>
         </div>
